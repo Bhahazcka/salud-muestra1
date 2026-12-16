@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechRep SRL | GovTech - Cerebro Municipal</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand"><div class="logo-badge">TR</div><div class="brand-text"><h1>TechRep SRL</h1><span>División GovTech &amp; Smart Cities</span></div></div>
+      <div class="env-status">
+        <span class="pulse-dot"></span>
+        <select id="muni-selector" onchange="switchMunicipality(this.value)" style="background:transparent; color:var(--cyan); border:none; font-weight:700; cursor:pointer; outline:none;">
+          <option value="GAMEA" style="background:#0d152a; color:#fff;">G.A.M.E.A. — El Alto</option>
+          <option value="GAMLP" style="background:#0d152a; color:#fff;">G.A.M.L.P. — La Paz</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="pill-tag" id="hero-pill">⚡ Interoperabilidad • IA + Blockchain</div>
+        <h2 id="hero-title">Cerebro Municipal <span class="highlight">El Alto 4.0</span></h2>
+        <p id="hero-desc"></p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="scrollToSection('core-modules')">Explorar Módulos</button>
+          <button class="btn-secondary" id="btn-audit" onclick="simulateAuditRun()">Auditar POA</button>
+        </div>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric-card"><span class="metric-label">Ejecución POA 2027</span><strong class="metric-value cyan" id="kpi-poa">86.4%</strong><small id="kpi-poa-sub"></small></div>
+        <div class="metric-card"><span class="metric-label">Contratos Blockchain</span><strong class="metric-value green" id="kpi-blocks">1,542</strong><small>SICOES + Control Social</small></div>
+        <div class="metric-card"><span class="metric-label" id="kpi-ai-label">Trámites IA</span><strong class="metric-value" id="kpi-ai">52,380</strong><small>Resueltos en 1.6s</small></div>
+        <div class="metric-card"><span class="metric-label" id="kpi-rev-label">Recaudación Digital</span><strong class="metric-value cyan" id="kpi-rev">Bs 328.9M</strong><small>Cobros QR y Catastro</small></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-content" id="core-modules">
+    <div class="section-header"><h3>Núcleo Operativo Municipal</h3><p id="core-subtitle"></p></div>
+    <div class="tabs-nav" role="tablist">
+      <button class="tab-btn active" data-tab="blockchain">🔗 Auditoría Blockchain</button>
+      <button class="tab-btn" id="tab-ia-label" data-tab="ia-ciudadana">🤖 Atención IA</button>
+      <button class="tab-btn" id="tab-dist-label" data-tab="distritos">🏗️ Distritos</button>
+      <button class="tab-btn" id="tab-cat-label" data-tab="catastro">📊 Catastro</button>
+      <button class="tab-btn" data-tab="salud">🏥 Salud Pública 4.0</button>
+    </div>
+
+    <section class="tab-panel active" id="panel-blockchain">
+      <div class="panel-header"><div><h4>Libro Mayor Inmutable (POA / SICOES)</h4><p>Trazabilidad verificable por juntas vecinales y control social.</p></div><button class="btn-small" onclick="addNewBlock()">+ Sellar Desembolso</button></div>
+      <div class="table-responsive"><table class="gov-table"><thead><tr><th>Hash</th><th>Proyecto</th><th id="th-territory">Distrito</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="blockchain-table-body"></tbody></table></div>
+    </section>
+
+    <section class="tab-panel" id="panel-ia-ciudadana">
+      <div class="panel-header"><div><h4 id="ia-panel-title">Asistente 24/7</h4><p id="ia-panel-desc"></p></div></div>
+      <div class="chat-box">
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="quick-prompts" id="quick-prompts"></div>
+        <form class="chat-input-area" onsubmit="handleChatSubmit(event)"><input type="text" id="chat-input" placeholder="Escribe tu consulta municipal..." required /><button type="submit" class="btn-primary">Enviar</button></form>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-distritos">
+      <div class="panel-header"><div><h4 id="dist-panel-title">Monitor Territorial</h4><p id="dist-panel-desc"></p></div><select id="district-filter" class="gov-select" onchange="filterDistricts()"><option value="ALL">Todos</option><option value="URBANO">Urbano</option><option value="RURAL">Rural</option></select></div>
+      <div class="districts-grid" id="districts-grid"></div>
+    </section>
+
+    <section class="tab-panel" id="panel-catastro">
+      <div class="panel-header"><div><h4 id="cat-panel-title">Catastro Inteligente</h4><p>Cruce satelital y proyección de recaudación digital.</p></div></div>
+      <div class="catastro-grid">
+        <div class="catastro-card"><h5>Actualización Satelital</h5><div class="progress-bar-wrap"><div class="progress-bar" id="cat-bar-1"></div></div><div class="catastro-stats"><span id="cat-stat-1"></span><strong class="cyan" id="cat-pct-1"></strong></div></div>
+        <div class="catastro-card"><h5 id="cat-card2-title">Cobros QR</h5><div class="progress-bar-wrap"><div class="progress-bar green-bg" id="cat-bar-2"></div></div><div class="catastro-stats"><span id="cat-stat-2"></span><strong class="green" id="cat-pct-2"></strong></div></div>
+        <div class="catastro-card full-span"><h5 id="sim-title">Proyección Mensual</h5><div class="slider-control"><input type="range" id="digital-rate" min="40" max="100" value="78" oninput="updateRevenueProjection(this.value)" /><span id="digital-rate-label" class="cyan">78%</span></div><div class="projection-result">Ingreso Estimado: <strong id="projected-bs" class="green">Bs 29,400,000</strong></div></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-salud">
+      <div class="panel-header"><div><h4 id="health-panel-title">Red de Salud Municipal</h4><p id="health-panel-desc"></p></div></div>
+      <div class="districts-grid" id="health-hospitals-grid" style="margin-bottom:20px;"></div>
+      <div class="table-responsive" style="margin-bottom:20px;"><table class="gov-table"><thead><tr><th>Lote</th><th>Insumo SUS</th><th>Stock</th><th>Estado IA</th></tr></thead><tbody id="health-pharmacy-body"></tbody></table></div>
+      <form class="chat-input-area" onsubmit="bookZeroQueueAppointment(event)"><input type="text" id="health-patient-name" placeholder="Nombre paciente SUS..." required /><select id="health-center-select" class="gov-select"></select><select id="health-specialty" class="gov-select"><option>Medicina General</option><option>Pediatría</option></select><button type="submit" class="btn-primary">Ficha Cero Filas</button></form>
+      <div id="health-ticket-result" class="projection-result" style="display:none; margin-top:12px;"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <footer class="footer"><div class="container footer-inner"><p>Copyright 2027. By TechRep SRL. All rights reserved.</p><span class="footer-sub">GovTech • IA + Blockchain</span></div></footer>
+
+  <script src="data-elalto.js"></script>
+  <script src="data-lapaz.js"></script>
+  <script src="salud.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
